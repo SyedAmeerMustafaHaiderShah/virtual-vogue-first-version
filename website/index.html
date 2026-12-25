@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Vogue — Live Try-On Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .serif { font-family: 'Playfair Display', serif; }
+  </style>
+</head>
+<body class="bg-stone-900 text-stone-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="border-b border-stone-800 bg-stone-950/60 backdrop-blur sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center space-x-3">
+      <span class="text-xs uppercase tracking-widest bg-amber-500/10 text-amber-400 px-2.5 py-1 rounded-full border border-amber-500/20 font-semibold">Test Studio</span>
+      <h1 class="text-xl font-bold tracking-tight serif text-stone-100">Virtual Vogue</h1>
+    </div>
+    <div class="text-xs text-stone-400 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      Backend: <code class="text-stone-300">http://127.0.0.1:8000</code>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+    <!-- Column 1: User Profile & Metrics (4 cols) -->
+    <section class="lg:col-span-4 bg-stone-950/40 border border-stone-800 rounded-2xl p-6 space-y-6">
+      <div>
+        <h2 class="text-lg font-semibold serif text-stone-200">1. Your Reference Photo & Body Lock</h2>
+        <p class="text-xs text-stone-400 mt-1">Upload your photo and select your proportions.</p>
+      </div>
+
+      <!-- User Image Upload -->
+      <div>
+        <label class="block text-xs font-semibold text-stone-300 uppercase tracking-wider mb-2">Upload Your Photo</label>
+        <div class="relative border-2 border-dashed border-stone-700 hover:border-amber-500/50 rounded-xl p-4 text-center cursor-pointer transition bg-stone-900/50">
+          <input type="file" id="personImageInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="previewUserImage(event)">
+          <div id="userImagePlaceholder" class="space-y-2 py-4">
+            <svg class="w-8 h-8 mx-auto text-stone-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            <p class="text-xs text-stone-400">Click or drag full-body photo here</p>
+          </div>
+          <img id="userImagePreview" class="hidden max-h-56 mx-auto rounded-lg object-contain" />
+        </div>
+      </div>
+
+      <!-- Gender Selector -->
+      <div>
+        <label class="block text-xs font-semibold text-stone-300 uppercase tracking-wider mb-2">Gender</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnFemale" onclick="setGender('female')" class="py-2.5 rounded-lg text-sm font-medium border border-amber-500 bg-amber-500/10 text-amber-300">👩 Female</button>
+          <button type="button" id="btnMale" onclick="setGender('male')" class="py-2.5 rounded-lg text-sm font-medium border border-stone-800 bg-stone-900 text-stone-400">👨 Male</button>
+        </div>
+      </div>
+
+      <!-- 3x3 Matrix: Body Type & Height -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">Body Type</label>
+          <select id="bodyType" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-200">
+            <option value="body_type_1">Type 1: Slender / Lean</option>
+            <option value="body_type_2" selected>Type 2: Curvy / Pear</option>
+            <option value="body_type_3">Type 3: Plus / Rounded</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">Height</label>
+          <select id="heightCategory" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-200">
+            <option value="small">Small (Petite)</option>
+            <option value="medium" selected>Medium (Average)</option>
+            <option value="tall">Tall</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Geometry Anchors -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">Bust / Chest</label>
+          <select id="bustFullness" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-200">
+            <option value="petite">Petite</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="full">Full</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">Waist</label>
+          <select id="waistWidth" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-200">
+            <option value="slender">Slender</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="broad">Broad</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">Hips</label>
+          <select id="hipWidth" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-200">
+            <option value="slim">Slim</option>
+            <option value="balanced" selected>Balanced</option>
+            <option value="broad">Curvy / Broad</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-300 mb-1">Skin Tone</label>
+          <select id="skinTone" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-200">
+            <option value="fair">Fair</option>
+            <option value="wheatish" selected>Wheatish</option>
+            <option value="medium">Medium / Tan</option>
+            <option value="dusky">Dusky</option>
+            <option value="deep">Deep Bronze</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Pose Selector -->
+      <div>
+        <label class="block text-xs font-semibold text-stone-300 uppercase tracking-wider mb-2">Desired Pose</label>
+        <select id="poseSelect" class="w-full bg-stone-900 border border-stone-700 rounded-lg p-2.5 text-xs text-stone-200">
+          <option value="front" selected>Front View (Standard)</option>
+          <option value="right">Right 3/4 Turn</option>
+          <option value="left">Left 3/4 Turn</option>
+          <option value="back">Rear / Back View</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Column 2: Garment Catalog & Selection (4 cols) -->
+    <section class="lg:col-span-4 bg-stone-950/40 border border-stone-800 rounded-2xl p-6 space-y-6">
+      <div>
+        <h2 class="text-lg font-semibold serif text-stone-200">2. Pick a Garment</h2>
+        <p class="text-xs text-stone-400 mt-1">Click a dress to try on.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <!-- Dress 1 Card -->
+        <div id="dressCard1" onclick="selectDress(1)" class="cursor-pointer border-2 border-amber-500 rounded-xl overflow-hidden p-2 bg-stone-900/60 transition group hover:border-amber-400">
+          <div class="h-64 rounded-lg overflow-hidden bg-stone-950">
+            <img src="assets/dress1.png" onerror="this.src='assets/dress1.jpg'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Dress 1">
+          </div>
+          <div class="mt-2 text-center">
+            <p class="text-xs font-semibold text-stone-200">Black Kurta Set</p>
+            <span class="text-[10px] text-amber-400">Selected</span>
+          </div>
+        </div>
+
+        <!-- Dress 2 Card -->
+        <div id="dressCard2" onclick="selectDress(2)" class="cursor-pointer border-2 border-stone-800 rounded-xl overflow-hidden p-2 bg-stone-900/60 transition group hover:border-amber-500/50">
+          <div class="h-64 rounded-lg overflow-hidden bg-stone-950">
+            <img src="assets/dress2.png" onerror="this.src='assets/dress2.jpg'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Dress 2">
+          </div>
+          <div class="mt-2 text-center">
+            <p class="text-xs font-semibold text-stone-200">Crimson Anarkali</p>
+            <span id="badge2" class="text-[10px] text-stone-500">Click to select</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selected Dress Auto-Filled Specs -->
+      <div class="bg-stone-900/70 border border-stone-800 rounded-xl p-4 space-y-2 text-xs">
+        <p class="font-semibold text-amber-300" id="specName">Black Embroidered Kurta Set</p>
+        <p class="text-stone-400"><span class="text-stone-300">Fabric:</span> <span id="specFabric">Pure Lawn / Cotton</span></p>
+        <p class="text-stone-400"><span class="text-stone-300">Embroidery:</span> <span id="specEmbroidery">White geometric threadwork on hem & sleeves</span></p>
+        <p class="text-stone-400"><span class="text-stone-300">Styling:</span> <span id="specStyling">Band collar with front slit & matching shalwar</span></p>
+      </div>
+
+      <!-- Generate Button -->
+      <button type="button" id="btnGenerate" onclick="generateTryOn()" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-stone-950 font-bold rounded-xl shadow-lg shadow-amber-500/20 transition duration-200 flex items-center justify-center gap-2">
+        <span>✨ Generate Virtual Try-On</span>
+      </button>
+    </section>
+
+    <!-- Column 3: Live Output Studio (4 cols) -->
+    <section class="lg:col-span-4 bg-stone-950/40 border border-stone-800 rounded-2xl p-6 flex flex-col justify-between">
+      <div>
+        <h2 class="text-lg font-semibold serif text-stone-200">3. Try-On Output</h2>
+        <p class="text-xs text-stone-400 mt-1">Rendered with Pollinations AI (Flux).</p>
+      </div>
+
+      <!-- Result Canvas Box -->
+      <div id="outputContainer" class="my-auto h-[440px] border border-stone-800 rounded-xl bg-stone-950 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        
+        <!-- Idle State -->
+        <div id="stateIdle" class="text-center space-y-2">
+          <div class="w-12 h-12 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center mx-auto text-stone-500">👗</div>
+          <p class="text-xs text-stone-400">Upload your photo & click generate to preview your try-on look.</p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="stateLoading" class="hidden text-center space-y-3">
+          <div class="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="text-sm font-medium text-stone-200">Running Virtual Try-On...</p>
+          <p class="text-xs text-stone-500">Applying body-geometry lock & Flux rendering (~15-30s)</p>
+        </div>
+
+        <!-- Success Image Display -->
+        <img id="resultImage" class="hidden w-full h-full object-contain rounded-lg" alt="Generated Try-On Result" />
+      </div>
+
+      <!-- Download Button -->
+      <a id="btnDownload" href="#" download="virtual_vogue_tryon.jpg" class="hidden mt-4 w-full py-2.5 bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold rounded-lg text-center transition">
+        ⬇️ Download High-Res Look
+      </a>
+
+      <!-- Error Box -->
+      <div id="errorBox" class="hidden mt-3 p-3 bg-red-950/50 border border-red-800/60 rounded-lg text-red-300 text-xs"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    let currentGender = "female";
+    let selectedDressId = 1;
+    let userImageFile = null;
+
+    const DRESSES = {
+      1: {
+        id: 1,
+        imagePath: "assets/dress1.png",
+        name: "Black Geometric Embroidered Kurta Set",
+        category: "South Asian Kurta Shalwar",
+        colors: "Jet Black with Crisp White Detailing",
+        fabric: "Pure Lawn Cotton",
+        embroidery: "Intricate geometric border embroidery along hemline and sleeves",
+        styling: "Band collar with neat slit and matching loose shalwar",
+        dupatta: "None / Classic Straight Drape"
+      },
+      2: {
+        id: 2,
+        imagePath: "assets/dress2.png",
+        name: "Crimson Maroon Printed Anarkali Suit",
+        category: "3-Piece Festive Anarkali",
+        colors: "Deep Crimson Maroon with Off-White Motifs",
+        fabric: "Mulmul Cotton",
+        embroidery: "Traditional block-print style floral bootis and striped borders",
+        styling: "Flared Anarkali frock with coordinated striped palazzo",
+        dupatta: "Matching lightweight printed dupatta draped over arms"
+      }
+    };
+
+    function previewUserImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      userImageFile = file;
+      const preview = document.getElementById("userImagePreview");
+      const placeholder = document.getElementById("userImagePlaceholder");
+      preview.src = URL.createObjectURL(file);
+      preview.classList.remove("hidden");
+      placeholder.classList.add("hidden");
+    }
+
+    function setGender(gender) {
+      currentGender = gender;
+      const btnFemale = document.getElementById("btnFemale");
+      const btnMale = document.getElementById("btnMale");
+      if (gender === 'female') {
+        btnFemale.className = "py-2.5 rounded-lg text-sm font-medium border border-amber-500 bg-amber-500/10 text-amber-300";
+        btnMale.className = "py-2.5 rounded-lg text-sm font-medium border border-stone-800 bg-stone-900 text-stone-400";
+      } else {
+        btnMale.className = "py-2.5 rounded-lg text-sm font-medium border border-amber-500 bg-amber-500/10 text-amber-300";
+        btnFemale.className = "py-2.5 rounded-lg text-sm font-medium border border-stone-800 bg-stone-900 text-stone-400";
+      }
+    }
+
+    function selectDress(id) {
+      selectedDressId = id;
+      const card1 = document.getElementById("dressCard1");
+      const card2 = document.getElementById("dressCard2");
+      const dress = DRESSES[id];
+
+      if (id === 1) {
+        card1.className = "cursor-pointer border-2 border-amber-500 rounded-xl overflow-hidden p-2 bg-stone-900/60 transition group hover:border-amber-400";
+        card2.className = "cursor-pointer border-2 border-stone-800 rounded-xl overflow-hidden p-2 bg-stone-900/60 transition group hover:border-amber-500/50";
+      } else {
+        card2.className = "cursor-pointer border-2 border-amber-500 rounded-xl overflow-hidden p-2 bg-stone-900/60 transition group hover:border-amber-400";
+        card1.className = "cursor-pointer border-2 border-stone-800 rounded-xl overflow-hidden p-2 bg-stone-900/60 transition group hover:border-amber-500/50";
+      }
+
+      document.getElementById("specName").innerText = dress.name;
+      document.getElementById("specFabric").innerText = dress.fabric;
+      document.getElementById("specEmbroidery").innerText = dress.embroidery;
+      document.getElementById("specStyling").innerText = dress.styling;
+    }
+
+    async function generateTryOn() {
+      const errorBox = document.getElementById("errorBox");
+      errorBox.classList.add("hidden");
+
+      if (!userImageFile) {
+        errorBox.innerText = "Please upload your full-body photo first!";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      const dress = DRESSES[selectedDressId];
+      const stateIdle = document.getElementById("stateIdle");
+      const stateLoading = document.getElementById("stateLoading");
+      const resultImage = document.getElementById("resultImage");
+      const btnDownload = document.getElementById("btnDownload");
+      const btnGenerate = document.getElementById("btnGenerate");
+
+      stateIdle.classList.add("hidden");
+      resultImage.classList.add("hidden");
+      btnDownload.classList.add("hidden");
+      stateLoading.classList.remove("hidden");
+      btnGenerate.disabled = true;
+      btnGenerate.classList.add("opacity-50", "cursor-not-allowed");
+
+      try {
+        // Fetch dress image file from local assets
+        const dressImgRes = await fetch(dress.imagePath);
+        const dressBlob = await dressImgRes.blob();
+
+        const formData = new FormData();
+        formData.append("person_image", userImageFile);
+        formData.append("garment_image", dressBlob, `dress_${dress.id}.png`);
+
+        // Body metrics
+        formData.append("body_type", document.getElementById("bodyType").value);
+        formData.append("height_category", document.getElementById("heightCategory").value);
+        formData.append("height_value", "5'4\" / 163 cm");
+        formData.append("shoulder_width", "average");
+        formData.append("bust_fullness", document.getElementById("bustFullness").value);
+        formData.append("waist_width", document.getElementById("waistWidth").value);
+        formData.append("abdominal_fullness", "soft");
+        formData.append("hip_width", document.getElementById("hipWidth").value);
+        formData.append("arm_fullness", "average");
+        formData.append("skin_tone", document.getElementById("skinTone").value);
+
+        // Garment details
+        formData.append("garment_name", dress.name);
+        formData.append("garment_category", dress.category);
+        formData.append("garment_colors", dress.colors);
+        formData.append("garment_fabric", dress.fabric);
+        formData.append("garment_embroidery", dress.embroidery);
+        formData.append("dupatta_styling", dress.dupatta);
+
+        // Options
+        formData.append("pose", document.getElementById("poseSelect").value);
+        formData.append("scene_background", "luxurious fashion studio with natural soft lighting");
+
+        const endpoint = `${API_BASE}/${currentGender}/tryon`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.status === "failed") {
+          throw new Error(data.notes || data.detail || "Try-on generation failed.");
+        }
+
+        const fullImageUrl = `${API_BASE}${data.result_image_url}`;
+        resultImage.src = fullImageUrl;
+        resultImage.classList.remove("hidden");
+        btnDownload.href = fullImageUrl;
+        btnDownload.classList.remove("hidden");
+
+      } catch (err) {
+        errorBox.innerText = err.message;
+        errorBox.classList.remove("hidden");
+        stateIdle.classList.remove("hidden");
+      } finally {
+        stateLoading.classList.add("hidden");
+        btnGenerate.disabled = false;
+        btnGenerate.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+    }
+  </script>
+</body>
+</html>
